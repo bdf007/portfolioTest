@@ -6,6 +6,7 @@ import {
   CITY_TILES_AUTOTILE_SPRITESHEET,
   WORLD_B_AUTOTILE_SPRITESHEET,
   DARKWOODS_AUTOTILE_SPRITESHEET,
+  // ANIME_B_SPRITESHEET,
 } from "../spriteRegistry";
 
 // TILE_SIZE duplique volontairement, comme dans floorRenderer.js (meme
@@ -276,6 +277,7 @@ export function spawnMiningRocks(scene, { data, savedMiningRocksState }) {
  */
 export function spawnForageNodes(scene, { data, savedForageNodesState }) {
   const WOOD_TREE_FRAMES = {
+    wood: [136], // arbre commun : meme sprite que le chene
     oakWood: [136],
     ashWood: [137],
     yewWood: [138],

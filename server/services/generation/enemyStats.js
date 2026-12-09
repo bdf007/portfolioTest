@@ -2156,6 +2156,52 @@ const ENEMY_TYPES = {
     lootTable: "blackdragonDrop",
   },
 
+  demonBlue: {
+    base: { hp: 48, damage: 12, xpReward: 28 },
+    growthRate: { hp: 1.21, damage: 1.18, xpReward: 1.16 },
+    speedBase: 75,
+    speedMax: 125,
+    speedGrowthPerDepth: 2,
+    defenseGrowthEveryNDepths: 2,
+    lootTable: "demonBlueDrop",
+  },
+  demonRed: {
+    base: { hp: 48, damage: 12, xpReward: 28 },
+    growthRate: { hp: 1.21, damage: 1.18, xpReward: 1.16 },
+    speedBase: 75,
+    speedMax: 125,
+    speedGrowthPerDepth: 2,
+    defenseGrowthEveryNDepths: 2,
+    lootTable: "demonRedDrop",
+  },
+  demonGreen: {
+    base: { hp: 48, damage: 12, xpReward: 28 },
+    growthRate: { hp: 1.21, damage: 1.18, xpReward: 1.16 },
+    speedBase: 75,
+    speedMax: 125,
+    speedGrowthPerDepth: 2,
+    defenseGrowthEveryNDepths: 2,
+    lootTable: "demonGreenDrop",
+  },
+  demonBrown: {
+    base: { hp: 48, damage: 12, xpReward: 28 },
+    growthRate: { hp: 1.21, damage: 1.18, xpReward: 1.16 },
+    speedBase: 75,
+    speedMax: 125,
+    speedGrowthPerDepth: 2,
+    defenseGrowthEveryNDepths: 2,
+    lootTable: "demonBrownDrop",
+  },
+  demonBlack: {
+    base: { hp: 48, damage: 12, xpReward: 28 },
+    growthRate: { hp: 1.21, damage: 1.18, xpReward: 1.16 },
+    speedBase: 75,
+    speedMax: 125,
+    speedGrowthPerDepth: 2,
+    defenseGrowthEveryNDepths: 2,
+    lootTable: "demonBlackDrop",
+  },
+
   demonDragon: {
     attackType: "ranged",
     base: { hp: 50, damage: 13, xpReward: 29 },
@@ -3018,6 +3064,16 @@ const ENEMY_TYPES = {
 
   // ===== Petites familles numerotees (snake/spider/worm) - meme profil que bat1a/bee1 =====
 
+  snail1: {
+    base: { hp: 20, damage: 2, xpReward: 1 },
+    growthRate: { hp: 1.12, damage: 1.08, xpReward: 1.06 },
+    speedBase: 100,
+    speedMax: 150,
+    speedGrowthPerDepth: 3,
+    defenseGrowthEveryNDepths: 5,
+    lootTable: "snail1Drop",
+  },
+
   snake1: {
     base: { hp: 8, damage: 2, xpReward: 7 },
     growthRate: { hp: 1.13, damage: 1.1, xpReward: 1.08 },
@@ -3059,7 +3115,7 @@ const ENEMY_TYPES = {
   },
 
   spider1: {
-    base: { hp: 8, damage: 2, xpReward: 7 },
+    base: { hp: 30, damage: 2, xpReward: 1 },
     growthRate: { hp: 1.13, damage: 1.1, xpReward: 1.08 },
     speedBase: 120,
     speedMax: 180,
@@ -3069,7 +3125,7 @@ const ENEMY_TYPES = {
   },
 
   spider2: {
-    base: { hp: 10, damage: 3, xpReward: 9 },
+    base: { hp: 30, damage: 3, xpReward: 1 },
     growthRate: { hp: 1.14, damage: 1.11, xpReward: 1.09 },
     speedBase: 120,
     speedMax: 180,
@@ -3297,12 +3353,12 @@ const ENEMY_TYPES = {
  * @returns {{hp:number, damage:number, defense:number, speed:number, xpReward:number}}
  */
 function getEnemyStatsForDepth(depth, typeKey = "enemyDefault") {
-  if (depth < 1) {
-    throw new Error("getEnemyStatsForDepth: depth doit être >= 1");
-  }
+  // l'étage 0 (ville de départ, niveau fait main) n'a pas de progression propre :
+  // ses ennemis ont les stats de base de l'étage 1
+  const effectiveDepth = Math.max(1, depth);
 
   const type = ENEMY_TYPES[typeKey] || ENEMY_TYPES.enemyDefault;
-  const n = depth - 1; // pas de croissance au premier etage (stats de base pures)
+  const n = effectiveDepth - 1; // pas de croissance au premier etage (stats de base pures)
 
   return {
     hp: Math.round(type.base.hp * Math.pow(type.growthRate.hp, n)),

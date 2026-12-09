@@ -61,6 +61,7 @@ import fox2Spritesheet from "../../assets/ennemies/$Fox_2.png";
 import lizardSpritesheet from "../../assets/ennemies/$Lizard.png";
 import raccoon1Spritesheet from "../../assets/ennemies/$Raccoon_1.png";
 import slime1Spritesheet from "../../assets/ennemies/$Slime_1.png";
+import snail1Spritesheet from "../../assets/ennemies/$Snail_1.png";
 import snake1Spritesheet from "../../assets/ennemies/$Snake_1.png";
 import snake2Spritesheet from "../../assets/ennemies/$Snake_2.png";
 import snake3Spritesheet from "../../assets/ennemies/$Snake_3.png";
@@ -117,6 +118,11 @@ import beeSpritesheet from "../../assets/ennemies/bee.png";
 import bigtickSpritesheet from "../../assets/ennemies/bigtick.png";
 import blackDragonSpritesheet from "../../assets/ennemies/blackDragon.png";
 import darkelfSpritesheet from "../../assets/ennemies/darkelf.png";
+import demonBlueSpritesheet from "../../assets/ennemies/demon_blue.png";
+import demonRedSpritesheet from "../../assets/ennemies/demon_red.png";
+import demonGreenSpritesheet from "../../assets/ennemies/demon_green.png";
+import demonBrownSpritesheet from "../../assets/ennemies/demon_brown.png";
+import demonBlackSpritesheet from "../../assets/ennemies/demon_black.png";
 import demondragonSpritesheet from "../../assets/ennemies/demondragon.png";
 import dwarfSpritesheet from "../../assets/ennemies/dwarf.png";
 import fantasy1Spritesheet from "../../assets/ennemies/fantasy-1.png";
@@ -352,6 +358,7 @@ import standardFields2AutotileImg from "../../assets/tilesets/Set_A_StandardFiel
 import greyCoastA51AutotileImg from "../../assets/tilesets/Set_A5_GreyCoast1.png";
 import cityTilesetAutotileImg from "../../assets/tilesets/city_tileset.png";
 import cityTilesetV2AutotileImg from "../../assets/tilesets/city_tileset_v2.png";
+import cityTilesetV3AutotileImg from "../../assets/tilesets/city_tileset_v3.png";
 import beigeCoastAAutotileImg from "../../assets/tilesets/Set_A_Beige_Coast.png";
 import beigeFieldsA1AutotileImg from "../../assets/tilesets/Set_A_Beige_Fields1.png";
 import greyCoastAAutotileImg from "../../assets/tilesets/Set_A_Grey_Coast.png";
@@ -379,6 +386,9 @@ import castleDungeonV01AutotileImg from "../../assets/tilesets/castle_dungeon_v0
 import castleDungeonV02AutotileImg from "../../assets/tilesets/castle_dungeon_v02.png";
 import castleDungeonV03AutotileImg from "../../assets/tilesets/castle_dungeon_v03.png";
 import castleDungeonV04AutotileImg from "../../assets/tilesets/castle_dungeon_v04.png";
+import animeBAutotileImg from "../../assets/tilesets/anime_B.png";
+import fairytaleValleyBV1AutotileImg from "../../assets/tilesets/Fairytale_valley_B_V1.png";
+import dmaAutotileImg from "../../assets/tilesets/dma.png";
 // import objects
 import chestsSpritesheet from "../../assets/objects_icons/Chests.png";
 import iconSheet1 from "../../assets/objects_icons/icon_sheet1.png";
@@ -432,6 +442,11 @@ import town3NPCm2Spritesheet from "../../assets/npc/town3_M2_walk.png";
 import town3NPCm3Spritesheet from "../../assets/npc/town3_M3_walk.png";
 import town3NPCm4Spritesheet from "../../assets/npc/town3_M4_walk.png";
 import town3NPCm5Spritesheet from "../../assets/npc/town3_M5_walk.png";
+import npcMarchandSpritesheet from "../../assets/npc/npc_marchand.png";
+import npcMayorSpritesheet from "../../assets/npc/npc_mayor.png";
+import npcguardCaptainSpritesheet from "../../assets/npc/npc_guard_captain.png";
+import npcWoodmanSpritesheet from "../../assets/npc/npc_woodMan.png";
+import npcWarriorMasterSpritesheet from "../../assets/npc/npc_warriorMaster.png";
 import dungeonAutotileImg from "../../assets/tilesets/dungeon1_splittiler.png"; // ajuste ce chemin relatif si spriteRegistry.js n'est pas directement dans client/src/arpg/
 import fortressAutotileImg from "../../assets/tilesets/fortress1_splitiler.png"; // ajuste ce chemin relatif si spriteRegistry.js n'est pas directement dans client/src/arpg/
 const SAFE_WORLD_WIDTH = 18;
@@ -735,6 +750,12 @@ export const CITY_TILES_V2_AUTOTILE_SPRITESHEET = {
   frameWidth: 16,
   frameHeight: 16,
 };
+export const CITY_TILES_V3_AUTOTILE_SPRITESHEET = {
+  key: "cityTilesV3Autotile",
+  path: cityTilesetV3AutotileImg,
+  frameWidth: 16,
+  frameHeight: 16,
+};
 
 export const BEIGE_COAST_A_AUTOTILE_SPRITESHEET = {
   key: "beigeCoastAAutotile",
@@ -903,6 +924,24 @@ export const CASTLE_DUNGEON_V03_AUTOTILE_SPRITESHEET = {
 export const CASTLE_DUNGEON_V04_AUTOTILE_SPRITESHEET = {
   key: "castleDungeonV04Autotile",
   path: castleDungeonV04AutotileImg,
+  frameWidth: 16,
+  frameHeight: 16,
+};
+export const ANIME_B_SPRITESHEET = {
+  key: "animeB",
+  path: animeBAutotileImg,
+  frameWidth: 16,
+  frameHeight: 16,
+};
+export const FAIRYTALE_VALLEY_B_V1_AUTOTILE_SPRITESHEET = {
+  key: "fairytaleValleyBV1Autotile",
+  path: fairytaleValleyBV1AutotileImg,
+  frameWidth: 16,
+  frameHeight: 16,
+};
+export const DMA_AUTOTILE_SPRITESHEET = {
+  key: "dmaAutotile",
+  path: dmaAutotileImg,
   frameWidth: 16,
   frameHeight: 16,
 };
@@ -1212,7 +1251,7 @@ export const SPRITE_REGISTRY = {
     "hero9",
     archerMaleSpritesheet,
     FULL_ANIMATION_FRAMES,
-    0.4,
+    0.45,
     4,
     16,
     96,
@@ -1222,7 +1261,7 @@ export const SPRITE_REGISTRY = {
     "hero10",
     archerFemaleSpritesheet,
     FULL_ANIMATION_FRAMES,
-    0.4,
+    0.45,
     4,
     16,
     96,
@@ -1232,7 +1271,7 @@ export const SPRITE_REGISTRY = {
     "hero11",
     knightMaleSpritesheet,
     FULL_ANIMATION_FRAMES,
-    0.4,
+    0.45,
     4,
     16,
     96,
@@ -1242,7 +1281,7 @@ export const SPRITE_REGISTRY = {
     "hero12",
     knightFemaleSpritesheet,
     FULL_ANIMATION_FRAMES,
-    0.4,
+    0.45,
     4,
     16,
     96,
@@ -1252,7 +1291,7 @@ export const SPRITE_REGISTRY = {
     "hero13",
     thiefMaleSpritesheet,
     FULL_ANIMATION_FRAMES,
-    0.4,
+    0.45,
     4,
     16,
     96,
@@ -1262,7 +1301,7 @@ export const SPRITE_REGISTRY = {
     "hero14",
     thiefFemaleSpritesheet,
     FULL_ANIMATION_FRAMES,
-    0.4,
+    0.45,
     4,
     16,
     96,
@@ -1272,7 +1311,7 @@ export const SPRITE_REGISTRY = {
     "hero15",
     warriorMaleSpritesheet,
     FULL_ANIMATION_FRAMES,
-    0.4,
+    0.45,
     4,
     16,
     96,
@@ -1282,7 +1321,7 @@ export const SPRITE_REGISTRY = {
     "hero16",
     warriorFemaleSpritesheet,
     FULL_ANIMATION_FRAMES,
-    0.4,
+    0.45,
     4,
     16,
     96,
@@ -1292,7 +1331,7 @@ export const SPRITE_REGISTRY = {
     "hero17",
     wizardMaleSpritesheet,
     FULL_ANIMATION_FRAMES,
-    0.4,
+    0.45,
     4,
     16,
     96,
@@ -1816,6 +1855,81 @@ export const SPRITE_REGISTRY = {
     sheetRows: 16,
     animations: FULL_ANIMATION_FRAMES,
     hitbox: computeSafeHitbox(48, 48, 1),
+  },
+  demonBlue: {
+    key: "demonBlue",
+    family: "ogre",
+    familyName: "Ogres",
+    displayName: "Cornebrute — Clan Rongécume",
+    path: demonBlueSpritesheet,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
+    lootTable: "demonBlueDrop",
+    sheetCols: 4,
+    sheetRows: 16,
+    animations: FULL_ANIMATION_FRAMES,
+    hitbox: computeSafeHitbox(96, 96, 0.8, 18),
+  },
+  demonRed: {
+    key: "demonRed",
+    family: "ogre",
+    familyName: "Ogres",
+    displayName: "Démolosse — Clan Croquebraise",
+    path: demonRedSpritesheet,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
+    lootTable: "demonRedDrop",
+    sheetCols: 4,
+    sheetRows: 16,
+    animations: FULL_ANIMATION_FRAMES,
+    hitbox: computeSafeHitbox(96, 96, 0.8, 18),
+  },
+  demonGreen: {
+    key: "demonGreen",
+    family: "ogre",
+    familyName: "Ogres",
+    displayName: "Bouquedémon — Clan Mâchemousse",
+    path: demonGreenSpritesheet,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
+    lootTable: "demonGreenDrop",
+    sheetCols: 4,
+    sheetRows: 16,
+    animations: FULL_ANIMATION_FRAMES,
+    hitbox: computeSafeHitbox(96, 96, 0.8, 18),
+  },
+  demonBrown: {
+    key: "demonBrown",
+    family: "ogre",
+    familyName: "Ogres",
+    displayName: "Fendecorne — Clan Fangebois",
+    path: demonBrownSpritesheet,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
+    lootTable: "demonBrownDrop",
+    sheetCols: 4,
+    sheetRows: 16,
+    animations: FULL_ANIMATION_FRAMES,
+    hitbox: computeSafeHitbox(96, 96, 0.8, 18),
+  },
+  demonBlack: {
+    key: "demonBlack",
+    family: "ogre",
+    familyName: "Ogres",
+    displayName: "Mastodémon — Clan Cuirnoir",
+    path: demonBlackSpritesheet,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
+    lootTable: "demonBlackDrop",
+    sheetCols: 4,
+    sheetRows: 16,
+    animations: FULL_ANIMATION_FRAMES,
+    hitbox: computeSafeHitbox(96, 96, 0.8, 18),
   },
   demonDragon: {
     key: "demonDragon",
@@ -3262,81 +3376,93 @@ export const SPRITE_REGISTRY = {
   },
   trollBlue: {
     key: "trollBlue",
+    family: "trollAny",
+    familyName: "Trolls",
     displayName: "Troll Bleu",
     path: trollBleuSpritesheet,
-    frameWidth: 48,
-    frameHeight: 48,
-    scale: 1.4,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
     lootTable: "trollBlueDrop",
     sheetCols: 4,
     sheetRows: 16,
     animations: FULL_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(48, 48, 1.4),
+    hitbox: computeSafeHitbox(96, 96, 0.8, 12),
   },
   trollGris: {
     key: "trollGris",
+    family: "trollAny",
+    familyName: "Trolls",
     displayName: "Troll Gris",
     path: trollGrisSpritesheet,
-    frameWidth: 48,
-    frameHeight: 48,
-    scale: 1,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
     lootTable: "trollGrisDrop",
     sheetCols: 4,
     sheetRows: 16,
     animations: FULL_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(48, 48, 1),
+    hitbox: computeSafeHitbox(96, 96, 0.8, 12),
   },
   trollRose: {
     key: "trollRose",
+    family: "trollAny",
+    familyName: "Trolls",
     displayName: "Troll Rose",
     path: trollRoseSpritesheet,
-    frameWidth: 48,
-    frameHeight: 48,
-    scale: 1,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
     lootTable: "trollRoseDrop",
     sheetCols: 4,
     sheetRows: 16,
     animations: FULL_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(48, 48, 1),
+    hitbox: computeSafeHitbox(96, 96, 0.8, 12),
   },
   trollRouge: {
     key: "trollRouge",
+    family: "trollAny",
+    familyName: "Trolls",
     displayName: "Troll Rouge",
     path: trollRougeSpritesheet,
-    frameWidth: 48,
-    frameHeight: 48,
-    scale: 1,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
     lootTable: "trollRougeDrop",
     sheetCols: 4,
     sheetRows: 16,
     animations: FULL_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(48, 48, 1),
+    hitbox: computeSafeHitbox(96, 96, 0.8, 12),
   },
   trollVert: {
     key: "trollVert",
+    family: "trollAny",
+    familyName: "Trolls",
     displayName: "Troll Vert",
     path: trollVertSpritesheet,
-    frameWidth: 48,
-    frameHeight: 48,
-    scale: 1,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
     lootTable: "trollVertDrop",
     sheetCols: 4,
     sheetRows: 16,
     animations: FULL_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(48, 48, 1),
+    hitbox: computeSafeHitbox(96, 96, 0.8, 12),
   },
   trollViolet: {
     key: "trollViolet",
+    family: "trollAny",
+    familyName: "Trolls",
     displayName: "Troll Violet",
     path: trollVioletSpritesheet,
-    frameWidth: 48,
-    frameHeight: 48,
-    scale: 1,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.8,
     lootTable: "trollVioletDrop",
     sheetCols: 4,
     sheetRows: 16,
     animations: FULL_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(48, 48, 1),
+    hitbox: computeSafeHitbox(96, 96, 0.8, 12),
   },
 
   vampire: {
@@ -5310,6 +5436,19 @@ export const SPRITE_REGISTRY = {
     sheetRows: 4,
     hitbox: computeSafeHitbox(32, 40, 1.5),
   },
+  snail1: {
+    key: "snail1",
+    displayName: "Escargot géant",
+    path: snail1Spritesheet,
+    frameWidth: 32,
+    frameHeight: 40,
+    scale: 1,
+    lootTable: "snail1Drop",
+    animations: STANDARD_ANIMATION_FRAMES,
+    sheetCols: 3,
+    sheetRows: 4,
+    hitbox: computeSafeHitbox(32, 40, 1),
+  },
   snake1: {
     key: "snake1",
     displayName: "serpent vert",
@@ -5377,16 +5516,16 @@ export const SPRITE_REGISTRY = {
   },
   spider2: {
     key: "spider2",
-    displayName: "araignée moyenne",
+    displayName: "Araignée noire",
     path: spider2Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1.5,
+    scale: 1,
     lootTable: "spider2Drop",
     animations: STANDARD_ANIMATION_FRAMES,
     sheetCols: 3,
     sheetRows: 4,
-    hitbox: computeSafeHitbox(32, 40, 1.5),
+    hitbox: computeSafeHitbox(32, 40, 1),
   },
   spider3: {
     key: "spider3",
@@ -6059,15 +6198,66 @@ export const SPRITE_REGISTRY = {
     hitbox: computeSafeHitbox(96, 96, 2),
   },
   // NPCs de ville
+  npcMarchand: {
+    key: "npcMarchand",
+    displayName: "Marchand",
+    path: npcMarchandSpritesheet,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.45,
+    animations: FULL_ANIMATION_FRAMES,
+    hitbox: computeSafeHitbox(96, 96, 0.45),
+  },
+  npcMayor: {
+    key: "npcMayor",
+    displayName: "Mairesse",
+    path: npcMayorSpritesheet,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.45,
+    animations: FULL_ANIMATION_FRAMES,
+    hitbox: computeSafeHitbox(96, 96, 0.45),
+  },
+  npcguardCaptain: {
+    key: "npcguardCaptain",
+    displayName: "Capitaine de garde",
+    path: npcguardCaptainSpritesheet,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.45,
+    animations: FULL_ANIMATION_FRAMES,
+    hitbox: computeSafeHitbox(96, 96, 0.45),
+  },
+  npcWoodman: {
+    key: "npcWoodman",
+    displayName: "Bûcheron",
+    path: npcWoodmanSpritesheet,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.45,
+    animations: FULL_ANIMATION_FRAMES,
+    hitbox: computeSafeHitbox(96, 96, 0.45),
+  },
+  npcWarriorMaster: {
+    key: "npcWarriorMaster",
+    displayName: "Maître d'armes",
+    path: npcWarriorMasterSpritesheet,
+    frameWidth: 96,
+    frameHeight: 96,
+    scale: 0.45,
+    animations: FULL_ANIMATION_FRAMES,
+    hitbox: computeSafeHitbox(96, 96, 0.45),
+  },
+
   NPC_town1_F1: {
     key: "NPC_town1_F1",
     displayName: "PNJ ville 1 femme 1",
     path: town1NPCf1Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 0.9,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 0.9),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town1_F2: {
     key: "NPC_town1_F2",
@@ -6075,9 +6265,9 @@ export const SPRITE_REGISTRY = {
     path: town1NPCf2Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town1_F3: {
     key: "NPC_town1_F3",
@@ -6085,9 +6275,9 @@ export const SPRITE_REGISTRY = {
     path: town1NPCf3Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town1_F4: {
     key: "NPC_town1_F4",
@@ -6095,9 +6285,9 @@ export const SPRITE_REGISTRY = {
     path: town1NPCf4Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town1_F5: {
     key: "NPC_town1_F5",
@@ -6105,9 +6295,9 @@ export const SPRITE_REGISTRY = {
     path: town1NPCf5Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town1_M1: {
     key: "NPC_town1_M1",
@@ -6115,9 +6305,9 @@ export const SPRITE_REGISTRY = {
     path: town1NPCm1Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 0.9,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 0.9),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town1_M2: {
     key: "NPC_town1_M2",
@@ -6125,9 +6315,9 @@ export const SPRITE_REGISTRY = {
     path: town1NPCm2Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 0.9,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 0.9),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town1_M3: {
     key: "NPC_town1_M3",
@@ -6135,9 +6325,9 @@ export const SPRITE_REGISTRY = {
     path: town1NPCm3Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town1_M4: {
     key: "NPC_town1_M4",
@@ -6145,9 +6335,9 @@ export const SPRITE_REGISTRY = {
     path: town1NPCm4Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town1_M5: {
     key: "NPC_town1_M5",
@@ -6155,9 +6345,9 @@ export const SPRITE_REGISTRY = {
     path: town1NPCm5Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town2_F1: {
     key: "NPC_town2_F1",
@@ -6165,9 +6355,9 @@ export const SPRITE_REGISTRY = {
     path: town2NPCf1Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town2_F2: {
     key: "NPC_town2_F2",
@@ -6175,9 +6365,9 @@ export const SPRITE_REGISTRY = {
     path: town2NPCf2Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town2_F3: {
     key: "NPC_town2_F3",
@@ -6185,9 +6375,9 @@ export const SPRITE_REGISTRY = {
     path: town2NPCf3Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town2_F4: {
     key: "NPC_town2_F4",
@@ -6195,9 +6385,9 @@ export const SPRITE_REGISTRY = {
     path: town2NPCf4Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town2_F5: {
     key: "NPC_town2_F5",
@@ -6205,9 +6395,9 @@ export const SPRITE_REGISTRY = {
     path: town2NPCf5Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town2_M1: {
     key: "NPC_town2_M1",
@@ -6215,9 +6405,9 @@ export const SPRITE_REGISTRY = {
     path: town2NPCm1Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town2_M2: {
     key: "NPC_town2_M2",
@@ -6225,9 +6415,9 @@ export const SPRITE_REGISTRY = {
     path: town2NPCm2Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town2_M3: {
     key: "NPC_town2_M3",
@@ -6235,9 +6425,9 @@ export const SPRITE_REGISTRY = {
     path: town2NPCm3Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town2_M4: {
     key: "NPC_town2_M4",
@@ -6245,9 +6435,9 @@ export const SPRITE_REGISTRY = {
     path: town2NPCm4Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town2_M5: {
     key: "NPC_town2_M5",
@@ -6255,9 +6445,9 @@ export const SPRITE_REGISTRY = {
     path: town2NPCm5Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town3_F1: {
     key: "NPC_town3_F1",
@@ -6265,9 +6455,9 @@ export const SPRITE_REGISTRY = {
     path: town3NPCf1Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town3_F2: {
     key: "NPC_town3_F2",
@@ -6275,9 +6465,9 @@ export const SPRITE_REGISTRY = {
     path: town3NPCf2Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town3_F3: {
     key: "NPC_town3_F3",
@@ -6285,9 +6475,9 @@ export const SPRITE_REGISTRY = {
     path: town3NPCf3Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town3_F4: {
     key: "NPC_town3_F4",
@@ -6295,9 +6485,9 @@ export const SPRITE_REGISTRY = {
     path: town3NPCf4Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town3_F5: {
     key: "NPC_town3_F5",
@@ -6305,9 +6495,9 @@ export const SPRITE_REGISTRY = {
     path: town3NPCf5Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town3_M1: {
     key: "NPC_town3_M1",
@@ -6315,9 +6505,9 @@ export const SPRITE_REGISTRY = {
     path: town3NPCm1Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town3_M2: {
     key: "NPC_town3_M2",
@@ -6325,9 +6515,9 @@ export const SPRITE_REGISTRY = {
     path: town3NPCm2Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town3_M3: {
     key: "NPC_town3_M3",
@@ -6335,9 +6525,9 @@ export const SPRITE_REGISTRY = {
     path: town3NPCm3Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town3_M4: {
     key: "NPC_town3_M4",
@@ -6345,9 +6535,9 @@ export const SPRITE_REGISTRY = {
     path: town3NPCm4Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
   NPC_town3_M5: {
     key: "NPC_town3_M5",
@@ -6355,9 +6545,9 @@ export const SPRITE_REGISTRY = {
     path: town3NPCm5Spritesheet,
     frameWidth: 32,
     frameHeight: 40,
-    scale: 1,
+    scale: 0.85,
     animations: STANDARD_ANIMATION_FRAMES,
-    hitbox: computeSafeHitbox(32, 40, 1),
+    hitbox: computeSafeHitbox(32, 40, 0.85),
   },
 
   meleeSlashEffect: {
@@ -6635,7 +6825,7 @@ const HERO_STATS_PROFILES = {
     meleeRange: 42,
     rangedRange: 440,
     startingItems: [
-      "woodenBow",
+      // "woodenBow",
       // "woodenPickaxe",
       // "woodenAxe",
       // "leatherArmor",
@@ -6644,7 +6834,7 @@ const HERO_STATS_PROFILES = {
       // "pants",
       // "belt",
     ],
-    startingAmmo: { itemId: "woodenArrow", quantity: 100 },
+    // startingAmmo: { itemId: "woodenArrow", quantity: 100 },
     startingAbilities: ["piercingArrow", "scoutPulse"],
     startingRecipes: [],
   },
@@ -6699,7 +6889,7 @@ const HERO_STATS_PROFILES = {
     visionRadius: 7,
     meleeRange: 40,
     rangedRange: 400,
-    startingItems: ["woodenDagger"],
+    startingItems: [],
     startingAmmo: null,
     startingAbilities: [
       "stealth",
@@ -6731,7 +6921,9 @@ const HERO_STATS_PROFILES = {
     visionRadius: 7,
     meleeRange: 50,
     rangedRange: 320,
-    startingItems: ["woodenSword", "woodenShield"],
+    startingItems: [
+      // "woodenSword", "woodenShield"
+    ],
     startingAmmo: null,
     startingAbilities: ["shieldBash"],
     startingRecipes: ["reinforcedSwordRecipe"],
@@ -6759,7 +6951,7 @@ const HERO_STATS_PROFILES = {
     meleeRange: 35,
     rangedRange: 450,
     startingItems: [
-      "woodenStaff",
+      // "woodenStaff",
       // { itemId: "waterLily", quantity: 2 },
       // "woodenPickaxe",
       // "woodenAxe",
@@ -6793,7 +6985,7 @@ const HERO_STATS_PROFILES = {
     meleeRange: 55,
     rangedRange: 300,
     startingItems: [
-      "woodenMallet",
+      // "woodenMallet",
       // "woodenPickaxe", "woodenAxe"
     ],
     startingAmmo: null,
@@ -6822,7 +7014,7 @@ const HERO_STATS_PROFILES = {
     meleeRange: 50,
     rangedRange: 320,
     startingItems: [
-      "woodenStaff",
+      // "woodenStaff",
       // "woodenPickaxe", "woodenAxe"
     ],
     startingAmmo: null,
@@ -6851,7 +7043,7 @@ const HERO_STATS_PROFILES = {
     meleeRange: 45,
     rangedRange: 350,
     startingItems: [
-      "woodenStaff",
+      // "woodenStaff",
       // "woodenPickaxe", "woodenAxe"
     ],
     startingAmmo: null,
@@ -6880,7 +7072,7 @@ const HERO_STATS_PROFILES = {
     meleeRange: 40,
     rangedRange: 400,
     startingItems: [
-      "woodenStaff",
+      // "woodenStaff",
       // "woodenPickaxe", "woodenAxe"
     ],
     startingAmmo: null,
@@ -7262,7 +7454,7 @@ export const STAFF_ALL_TIERS_SPRITESHEET = {
   path: staffAllTiersSpritesheet,
   frameWidth: 32,
   frameHeight: 32,
-  columns: 10,
+  columns: 13,
   rows: 5,
 };
 
@@ -7637,6 +7829,7 @@ export const ICON_SHEET_1_FRAMES = {
   summonOrangeSlimeScroll: 91,
   summonSkyBlueSlimeScroll: 91,
   summonGreenSlimeScroll: 91,
+  summonSpider2Scroll: 91,
 };
 
 export const ICON_SHEET_2_FRAMES = {
@@ -7662,6 +7855,7 @@ export const MONSTER_LOOTS_FRAMES = {
   ghostEctoplasm: 15,
   dragonScale: 16,
   birdFeather: 17,
+  feather: 17,
   crowFeather: 18,
   humanEye: 19,
   monsterEye: 20,
@@ -7691,6 +7885,7 @@ export const MONSTER_LOOTS_FRAMES = {
   furTuft: 38,
   gnomeFurTuft: 38,
   batFur: 38,
+  spiderFur: 38,
   orqueGreyFurTuft: 38,
   blackBearFurTuft: 38,
   bearPelt: 39,
@@ -7727,6 +7922,7 @@ export const MONSTER_LOOTS_FRAMES = {
   fortuneCookie: 70,
   candy: 71,
   seaShell: 72,
+  snail1Shell: 72,
   redSeaShell: 73,
   fishTail: 74,
   greenMonsterScale: 75,
@@ -7881,6 +8077,7 @@ export const MONSTER_LOOTS_FRAMES = {
   orangeSlimeCore: 23,
   skyBlueSlimeCore: 23,
   greenSlimeCore: 23,
+  spider2Core: 23,
 };
 
 export const ICON_SKILL_1_FRAMES = {
@@ -8167,6 +8364,7 @@ export const WEAPON_TIERS_FRAMES = {
   ironAxe: 158,
   steelAxe: 159,
   silverAxe: 160,
+  garrickAxe: 160,
   goldAxe: 161,
   platiniumAxe: 162,
   cobaltAxe: 163,

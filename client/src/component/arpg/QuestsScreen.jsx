@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { resolveItemDef } from "./itemDefs";
-import { resolveEnemyDisplayName } from "./spriteRegistry";
+import {
+  resolveEnemyDisplayName,
+  resolveEnemyTargetName,
+} from "./spriteRegistry";
 import bookPages from "../../assets/background/book_pages.png"; // ajuste le chemin selon ou tu l'as range
 
 /**
@@ -25,7 +28,11 @@ export default function QuestsScreen({ quests, inventory, onClose }) {
   // regroupe reussites ET echecs (ex. escorte tuee en route, cf.
   // summons.js) sur la page de droite - une quete en echec ne doit
   // jamais rester coincee indefiniment sur la page "en cours"
-  const completed = entries.filter(([, q]) => q.completed || q.failed);
+  // les plus recemment terminees (ou echouees) en premier
+  const endedAt = (q) => q.completedAt || q.failedAt || 0;
+  const completed = entries
+    .filter(([, q]) => q.completed || q.failed)
+    .sort((a, b) => endedAt(b[1]) - endedAt(a[1]));
 
   function describeAction(q) {
     if (q.questId === "obtainItem") return "Rapporter : ";
@@ -78,7 +85,7 @@ export default function QuestsScreen({ quests, inventory, onClose }) {
         return `Captif libéré → le ramener à l'étage ${q.townDepth}`;
       return `Un captif t'attend à l'étage ${q.targetDepth}`;
     }
-    return `${q.killCount} / ${q.target} ${resolveEnemyDisplayName(q.targetEnemyType)}`;
+    return `${q.killCount} / ${q.target} ${resolveEnemyTargetName(q.targetEnemyType)}`;
   }
   // "Nom de la chaine - etape 2/3" ; une chaine d'UNE seule etape (simple
   // quete personnalisee) n'affiche pas "etape 1/1"
@@ -87,7 +94,8 @@ export default function QuestsScreen({ quests, inventory, onClose }) {
       q.chainStepCount > 1
         ? ` - étape ${q.chainStep + 1}/${q.chainStepCount}`
         : "";
-    return `${q.chainName}${stepLabel}`;
+    const titleLabel = q.chainStepTitle ? ` : ${q.chainStepTitle}` : "";
+    return `${q.chainName}${stepLabel}${titleLabel}`;
   }
   const containerRef = useRef(null);
   const [bookSize, setBookSize] = useState({ width: 800, height: 500 });

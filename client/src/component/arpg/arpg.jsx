@@ -18,9 +18,15 @@ import TouchControls from "./TouchControls";
 import { computeLevelFromXp } from "./leveling";
 import { resolveAbilityDef } from "./abilityDefs";
 import { resolveItemDef } from "./itemDefs";
-import { fetchMyGames, abandonGame, deleteGame } from "../../api/arpgClient";
+import {
+  fetchMyGames,
+  abandonGame,
+  deleteGame,
+  fetchEditorStatus,
+} from "../../api/arpgClient";
 import AttributesScreen from "./AttributesScreen";
 import FullMapScreen from "./FullMapScreen";
+import HandmadeEditorScreen from "./HandmadeEditorScreen";
 
 /**
  * Overlay sombre qui se dissout progressivement au-dessus d'un
@@ -300,6 +306,13 @@ export default function Arpg() {
     loadGamesList();
   }, []);
 
+  const [editorAllowed, setEditorAllowed] = useState(false);
+  useEffect(() => {
+    fetchEditorStatus()
+      .then((r) => setEditorAllowed(!!r.allowed))
+      .catch(() => setEditorAllowed(false));
+  }, []);
+
   useEffect(() => {
     if (phase !== "playing" || !heroId) return;
 
@@ -473,9 +486,11 @@ export default function Arpg() {
     if (scene) scene.acceptQuest();
   }, []);
 
-  const handleTurnInQuest = useCallback(() => {
+  const handleTurnInQuest = useCallback((recipeId) => {
     const scene = gameRef.current?.scene.getScene("MainScene");
-    if (scene) scene.turnInQuest();
+    // onClick={handleTurnInQuest} passe l'evenement : seule une chaine est un choix
+    if (scene)
+      scene.turnInQuest(typeof recipeId === "string" ? recipeId : undefined);
   }, []);
 
   const handleCloseDialog = useCallback(() => {
@@ -793,7 +808,13 @@ export default function Arpg() {
       });
       if (npcDialog.canAccept)
         actions.push({ label: "Accepter", onClick: handleAcceptQuest });
-      if (npcDialog.canTurnIn)
+      (npcDialog.rewardChoices || []).forEach((c) => {
+        actions.push({
+          label: `reward-${c.id}`,
+          onClick: () => handleTurnInQuest(c.id),
+        });
+      });
+      if (npcDialog.canTurnIn && !(npcDialog.rewardChoices || []).length)
         actions.push({ label: "Rendre", onClick: handleTurnInQuest });
       actions.push({ label: "Fermer", onClick: handleCloseDialog });
       return actions;
@@ -1044,6 +1065,26 @@ export default function Arpg() {
   if (phase === "picker") {
     return (
       <div style={{ position: "relative" }}>
+        {editorAllowed && (
+          <button
+            onClick={() => setPhase("editor")}
+            style={{
+              position: "fixed",
+              top: 50,
+              right: 12,
+              zIndex: 50,
+              padding: "6px 14px",
+              fontSize: 13,
+              borderRadius: 6,
+              border: "1px solid #8a7050",
+              background: "rgba(58,47,32,0.85)",
+              color: "#f0e6d0",
+              cursor: "pointer",
+            }}
+          >
+            🛠️ Éditeur de niveaux
+          </button>
+        )}
         <GameListScreen
           games={games}
           username={username}
@@ -1058,6 +1099,9 @@ export default function Arpg() {
     );
   }
 
+  if (phase === "editor") {
+    return <HandmadeEditorScreen onClose={() => setPhase("picker")} />;
+  }
   if (phase === "bestiary") {
     return <BestiaryScreen onClose={() => setPhase("picker")} />;
   }
@@ -1716,9 +1760,10 @@ export default function Arpg() {
                   Accepter
                 </button>
               )}
-              {npcDialog.canTurnIn && (
+              {(npcDialog.rewardChoices || []).map((c) => (
                 <button
-                  onClick={handleTurnInQuest}
+                  key={c.id}
+                  onClick={() => handleTurnInQuest(c.id)}
                   style={{
                     padding: "6px 14px",
                     fontSize: 13,
@@ -1729,14 +1774,36 @@ export default function Arpg() {
                     cursor: "pointer",
                     outline:
                       getCurrentDialogActions()[focusedButtonIndex]?.label ===
-                      "Rendre"
+                      `reward-${c.id}`
                         ? "3px solid #fff"
                         : "none",
                   }}
                 >
-                  Rendre
+                  Apprendre : {c.label}
                 </button>
-              )}
+              ))}
+              {npcDialog.canTurnIn &&
+                !(npcDialog.rewardChoices || []).length && (
+                  <button
+                    onClick={handleTurnInQuest}
+                    style={{
+                      padding: "6px 14px",
+                      fontSize: 13,
+                      borderRadius: 6,
+                      border: "1px solid #8a7050",
+                      background: "#3a2f20",
+                      color: "#f0e6d0",
+                      cursor: "pointer",
+                      outline:
+                        getCurrentDialogActions()[focusedButtonIndex]?.label ===
+                        "Rendre"
+                          ? "3px solid #fff"
+                          : "none",
+                    }}
+                  >
+                    Rendre
+                  </button>
+                )}
               <button
                 onClick={handleCloseDialog}
                 style={{

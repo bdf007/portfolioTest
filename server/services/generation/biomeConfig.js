@@ -28,21 +28,17 @@ const BIOMES = [
     maxDepth: 1,
     generator: "drunkardwalk",
     tileset: [
-      "muddyCave_0_0",
-      "muddyCaveV2_0_0",
-      "muddyCaveV3_0_0",
-      "muddyCaveV4_0_0",
-      "muddyCaveV5_0_0",
-      "muddyCaveV6_0_0",
-      "muddyCaveV7_0_0",
-      "muddyCaveV8_0_0",
-      "muddyCaveV9_0_0",
-      "muddyCaveV10_0_0",
-      "muddyCaveV11_0_0",
+      { id: "muddyCave_0_0", weight: 5 },
+      { id: "muddyCaveV2_0_0", weight: 3 },
+      "muddyCaveV3_0_0", // une chaine seule = poids 1
+      { id: "muddyCaveV11_0_0", weight: 0.5 }, // rare
     ],
     // tileset: "standardFields_2_1_1",
     enemyBaseCount: 5,
-    enemyTypes: ["greenSlime"],
+    enemyTypes: [
+      { id: "greenSlime", weight: 9 },
+      { id: "yellowSlime", weight: 1 },
+    ],
     decorationConfig: {
       count: [40, 60], // genereux - c'est fait pour remplir le biome
       decorTypes: [
@@ -117,13 +113,11 @@ const BIOMES = [
       "muddyCaveV10_0_0",
       "muddyCaveV11_0_0",
     ],
-    enemyBaseCount: 2,
+    enemyBaseCount: 10,
     enemyTypes: [
-      "angryTrent",
-      "angryTrentGrey",
-      "angryTrentOrange",
-      "angryTrentRed",
-      "angryTrentYellow",
+      { id: "greenSlime", weight: 9 },
+      { id: "yellowSlime", weight: 1 },
+      { id: "blueSlime", weight: 1 },
     ],
     decorationConfig: {
       count: [40, 60], // genereux - c'est fait pour remplir le biome
@@ -308,7 +302,7 @@ const BIOMES = [
       gemChance: 0.01, // 1% de chance PAR COUP d'obtenir une gemme a la place du metal
       gemPool: [
         { itemId: "whetstone", weight: 5 },
-        { itemId: "aquamarine", weight: 0.5 },
+        { itemId: "aquaMarine", weight: 0.5 },
       ],
     },
     // forageConfig: {
@@ -392,7 +386,7 @@ const BIOMES = [
       gemChance: 0.01, // 1% de chance PAR COUP d'obtenir une gemme a la place du metal
       gemPool: [
         { itemId: "whetstone", weight: 5 },
-        { itemId: "aquamarine", weight: 0.5 },
+        { itemId: "aquaMarine", weight: 0.5 },
       ],
     },
     // forageConfig: {

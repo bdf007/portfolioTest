@@ -784,13 +784,13 @@ const ITEM_TYPES = {
 
   //scroll
   blanckScroll: {
-    id: "blankScroll",
+    id: "blanckScroll",
     category: "craftingMaterial",
     name: "Parchemin vierge",
     description:
       "Un parchemin vierge, utilisé pour créer de nouveaux sorts. Il peut également permettre de créer des grimoires.",
     stackable: true,
-    price: 10,
+    // price: 10,
   },
 
   grimoire: {
@@ -959,8 +959,8 @@ const ITEM_TYPES = {
   branch: {
     id: "branch",
     category: "craftingMaterial",
-    name: "Branche",
-    description: "Une branche solide, utilisée en artisanat.",
+    name: "Branche commune",
+    description: "Une branche commune, utilisée en artisanat.",
     stackable: true,
     // price: 5,
   },
@@ -995,6 +995,21 @@ const ITEM_TYPES = {
     name: "Blob de slime",
     description:
       "Une masse gélatineuse provenant d'un slime, utilisée pour l'artisanat.",
+    stackable: true,
+  },
+  snail1Shell: {
+    id: "snail1Shell",
+    category: "craftingMaterial",
+    name: "Coquille d'escargot",
+    description: "Une coquille d'escargot, utilisée pour l'artisanat.",
+    stackable: true,
+  },
+  spiderFur: {
+    id: "spiderFur",
+    category: "craftingMaterial",
+    name: "Fourrure d'araignée",
+    description:
+      "De la fourrure provenant d'une araignée, utilisée pour l'artisanat.",
     stackable: true,
   },
   // unique monster cores
@@ -1155,6 +1170,15 @@ const ITEM_TYPES = {
     description: "Un champignon rare.",
     stackable: true,
     // price: 5,
+  },
+  garrickAxe: {
+    id: "garrickAxe",
+    category: "questItem",
+    name: "Hache de Garrick",
+    description:
+      "La vieille hache de Garrick le bûcheron, retrouvée sur la plage.",
+    stackable: false,
+    unique: true,
   },
   steelPickaxeBrenn: {
     id: "steelPickaxeBrenn",
@@ -3481,6 +3505,38 @@ const ITEM_TYPES = {
     grantsAbility: "summonSkyBlueSlime",
     stackable: false,
   },
+  snail1Core: {
+    id: "snail1Core",
+    category: "craftingMaterial",
+    name: "Noyau de escargot géant",
+    description: "Le cœur d'un escargot géant, utilisé pour l'artisanat.",
+    stackable: false,
+    unique: true,
+  },
+  summonSnail1Scroll: {
+    id: "summonSnail1Scroll",
+    category: "abilityScroll",
+    name: "Parchemin : Invocation : Escargot géant",
+    description: "Apprend la compétence Invocation : Escargot géant.",
+    grantsAbility: "summonSnail1",
+    stackable: false,
+  },
+  spider2Core: {
+    id: "spider2Core",
+    category: "craftingMaterial",
+    name: "Noyau de araignée noire",
+    description: "Le cœur d'une araignée noire, utilisé pour l'artisanat.",
+    stackable: false,
+    unique: true,
+  },
+  summonSpider2Scroll: {
+    id: "summonSpider2Scroll",
+    category: "abilityScroll",
+    name: "Parchemin : Invocation : Araignée noire",
+    description: "Apprend la compétence Invocation : Araignée noire.",
+    grantsAbility: "summonSpider2",
+    stackable: false,
+  },
 };
 
 /**
@@ -3505,6 +3561,10 @@ const LOOT_TABLES = {
     { itemId: "gold", weight: 40, quantityRange: [2, 10] },
   ],
   crateStandard: [
+    { itemId: null, weight: 50 },
+    { itemId: "gold", weight: 30, quantityRange: [1, 2] },
+  ],
+  crateStandard0: [
     { itemId: null, weight: 50 },
     { itemId: "gold", weight: 30, quantityRange: [1, 2] },
   ],
@@ -3792,6 +3852,7 @@ const LOOT_TABLES = {
   greenSlimeDrop: [
     { itemId: null, weight: 50 },
     { itemId: "gold", weight: 50, quantityRange: [1, 3] },
+    { itemId: "slimeBlob", weight: 50 },
     { itemId: "greenSlimeCore", weight: 50 },
   ],
   spiderDrop: [
@@ -3808,11 +3869,13 @@ const LOOT_TABLES = {
   blueSlimeDrop: [
     { itemId: null, weight: 50 },
     { itemId: "gold", weight: 50, quantityRange: [1, 3] },
+    { itemId: "slimeBlob", weight: 50 },
     { itemId: "blueSlimeCore", weight: 50 },
   ],
   purpleSlimeDrop: [
     { itemId: null, weight: 50 },
     { itemId: "gold", weight: 50, quantityRange: [1, 3] },
+    { itemId: "slimeBlob", weight: 50 },
     { itemId: "purpleSlimeCore", weight: 50 },
   ],
   yellowWarriorMushroomDrop: [
@@ -4277,17 +4340,32 @@ const LOOT_TABLES = {
   redSlimeDrop: [
     { itemId: null, weight: 50 },
     { itemId: "gold", weight: 50, quantityRange: [1, 3] },
+    { itemId: "slimeBlob", weight: 50 },
     { itemId: "redSlimeCore", weight: 50 },
   ],
   orangeSlimeDrop: [
     { itemId: null, weight: 50 },
     { itemId: "gold", weight: 50, quantityRange: [1, 3] },
+    { itemId: "slimeBlob", weight: 50 },
     { itemId: "orangeSlimeCore", weight: 50 },
   ],
   skyBlueSlimeDrop: [
     { itemId: null, weight: 50 },
     { itemId: "gold", weight: 50, quantityRange: [1, 3] },
+    { itemId: "slimeBlob", weight: 50 },
     { itemId: "skyBlueSlimeCore", weight: 50 },
+  ],
+  snail1Drop: [
+    { itemId: null, weight: 50 },
+    { itemId: "gold", weight: 50, quantityRange: [1, 3] },
+    { itemId: "snail1Core", weight: 5 },
+    { itemId: "snail1Shell", weight: 50 },
+  ],
+  spider2Drop: [
+    { itemId: null, weight: 50 },
+    { itemId: "gold", weight: 50, quantityRange: [1, 3] },
+    { itemId: "spider2Core", weight: 2 },
+    { itemId: "spiderFur", weight: 50 },
   ],
 };
 

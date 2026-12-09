@@ -140,6 +140,11 @@ import {
   useFury as furyImpl,
 } from "./playerCombat";
 import {
+  isTowerGated,
+  notifyGateBlocked,
+  updateTowerGuards,
+} from "./tutorialGate";
+import {
   TILE_SIZE,
   ENEMY_ATTACK_COOLDOWN,
   ATTACK_ANIM_DURATION_MS,
@@ -471,7 +476,7 @@ export default class MainScene extends Phaser.Scene {
     this.harvestCooldown = createCooldown(PLAYER_HARVEST_COOLDOWN);
     this.rangedCooldown = createCooldown(PLAYER_RANGED_COOLDOWN);
     this.isDead = false;
-    this.currentDepth = 1;
+    this.currentDepth = 0; // une nouvelle partie démarre dans la ville de l'étage 0 (niveau fait main)
 
     this.hpBarGraphics = this.add.graphics();
     this.hpBarGraphics.setDepth(20);
@@ -1049,8 +1054,8 @@ export default class MainScene extends Phaser.Scene {
     acceptQuestImpl(this);
   }
 
-  turnInQuest() {
-    turnInQuestImpl(this);
+  turnInQuest(chosenRecipeId) {
+    turnInQuestImpl(this, chosenRecipeId);
   }
 
   closeDialog() {
@@ -1170,6 +1175,7 @@ export default class MainScene extends Phaser.Scene {
         this.applyFogChanges(changes);
       }
       updateEnemyDecisions(this, tileX, tileY);
+      updateTowerGuards(this, tileX, tileY);
 
       if (
         this.exitTile &&
@@ -1177,7 +1183,8 @@ export default class MainScene extends Phaser.Scene {
         tileY === this.exitTile.y &&
         this.bossAlive !== true
       ) {
-        this.showExitPrompt();
+        if (isTowerGated(this)) notifyGateBlocked(this);
+        else this.showExitPrompt();
       }
 
       if (
@@ -1621,6 +1628,35 @@ export default class MainScene extends Phaser.Scene {
   offerInteractionChoices(heroX, heroY) {
     const range = this.playerMeleeRange;
     const choices = [];
+
+    // PNJ de quete a portee (nom des PNJ de chaine, cf. qs.npcName)
+    for (const npc of this.questNpcs || []) {
+      if (!npc.sprite || !npc.sprite.active) continue;
+      if (Math.hypot(npc.sprite.x - heroX, npc.sprite.y - heroY) > range)
+        continue;
+      const npcName = this.quests[npc.questKey]?.npcName;
+      choices.push({
+        label: npcName
+          ? `Parler à ${npcName}`
+          : npc.isCaptive
+            ? "Parler au captif"
+            : "Parler au PNJ",
+        run: () => openQuestDialog(this, npc),
+      });
+    }
+
+    // PNJ ambiants a portee
+    for (const ambient of this.ambientNpcs || []) {
+      if (!ambient.sprite || !ambient.sprite.active) continue;
+      if (
+        Math.hypot(ambient.sprite.x - heroX, ambient.sprite.y - heroY) > range
+      )
+        continue;
+      choices.push({
+        label: "Parler au PNJ",
+        run: () => openAmbientDialog(this, ambient),
+      });
+    }
 
     const rock = this.miningRocks.find((r) => {
       if (r.depleted) return false;

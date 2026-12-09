@@ -5,12 +5,14 @@ import {
   SPRITE_REGISTRY,
   resolveEnemyDisplayName,
   resolveEnemyTargetName,
+  resolveHeroStatsOverride,
 } from "../spriteRegistry";
 import { resolveItemDef } from "../itemDefs";
 import { findPath } from "../pathfinding";
 import {
   installChainQuests,
   advanceQuestChain,
+  getPendingChainStepFor,
   getChainTargetKeys,
 } from "./questChains";
 
@@ -26,7 +28,7 @@ const RESCUE_EXCLUDED_DEPTHS = new Set([]);
 const AMBIENT_NPC_GREETINGS = [
   "Bonjour, voyageur !",
   "Belle journée, n'est-ce pas ?",
-  "Fais attention à toi là-dessous.",
+  "Fais attention à toi si tu décides de gravir la tour.",
   "J'ai entendu dire qu'il y avait un trésor par ici...",
   "Content de voir un nouveau visage en ville.",
   "Les affaires sont calmes en ce moment.",
@@ -227,6 +229,7 @@ export function createQuestNpcs(scene, npcDataArray) {
       patrolIndex: 0,
       patrolDirection: 1,
       talking: false,
+      homeTile: { x: npcData.x, y: npcData.y },
     });
 
     if (!scene.quests[questKey]) {
@@ -622,6 +625,14 @@ export function createAmbientNpcs(scene, npcDataArray) {
   }
 }
 
+// recettes proposees au choix pour l'archetype du heros (tableau, peut etre vide)
+function getRecipeChoices(scene, qs) {
+  if (!qs || !qs.recipeChoiceByArchetype) return [];
+  const archetype = resolveHeroStatsOverride(scene.heroSpriteKey)?.archetype;
+  const list = qs.recipeChoiceByArchetype[archetype];
+  return Array.isArray(list) ? list : [];
+}
+
 export function openQuestDialog(scene, npc) {
   const questKey = npc.questKey;
   scene.dialogOpen = true;
@@ -637,6 +648,17 @@ export function openQuestDialog(scene, npc) {
   );
   const qs = scene.quests[questKey];
   if (!qs) return;
+  // pnj de chaine dont l'etape n'est pas encore arrivee : simple phrase
+  if (qs.questId === "chainIdle") {
+    scene.events.emit("npc-dialog", {
+      text:
+        (qs.npcName ? `${qs.npcName} : ` : "") +
+        (qs.idleText || "Reviens me voir un peu plus tard."),
+      canAccept: false,
+      canTurnIn: false,
+    });
+    return;
+  }
   // une etape de chaine DEJA rendue : on affiche son texte "after" (ou un
   // remerciement generique), pas le texte "complete" qui annonce la suite
   const custom =
@@ -686,7 +708,7 @@ export function openQuestDialog(scene, npc) {
       text = custom.complete || `Merci pour ${qtyLabel} !`;
     } else if (qs.accepted && hasEnough) {
       text =
-        custom.progress ||
+        custom.ready ||
         `Tu en as assez ! Rends-moi ${qtyLabel} contre une récompense.`;
       canTurnIn = true;
     } else if (qs.accepted) {
@@ -711,8 +733,7 @@ export function openQuestDialog(scene, npc) {
     if (qs.completed) {
       text = custom.complete || `Merci d'avoir vaincu ${bossName} !`;
     } else if (qs.accepted && qs.bossDefeated) {
-      text =
-        custom.progress || `Tu l'as vaincu ! Tu peux réclamer ta récompense.`;
+      text = custom.ready || `Tu l'as vaincu ! Tu peux réclamer ta récompense.`;
       canTurnIn = true;
     } else if (qs.accepted) {
       text =
@@ -758,7 +779,7 @@ export function openQuestDialog(scene, npc) {
         const hasItem = scene.inventory.some((i) => i.itemId === qs.itemId);
         if (hasItem) {
           text =
-            custom.progress || `Tu as mon colis ! Merci de me l'avoir apporté.`;
+            custom.ready || `Tu as mon colis ! Merci de me l'avoir apporté.`;
           canTurnIn = true;
         } else {
           text = custom.progress || `J'attends toujours mon colis...`;
@@ -794,7 +815,7 @@ export function openQuestDialog(scene, npc) {
         );
         if (escortArrived) {
           text =
-            custom.progress ||
+            custom.ready ||
             `Te voilà enfin ! Merci de m'avoir escorté jusqu'ici.`;
           canTurnIn = true;
         } else {
@@ -829,7 +850,7 @@ export function openQuestDialog(scene, npc) {
         (s) => s.isEscort && s.escortQuestKey === questKey,
       );
       if (escortPresent) {
-        text = custom.progress || `Tu l'as retrouvé ! Merci infiniment.`;
+        text = custom.ready || `Tu l'as retrouvé ! Merci infiniment.`;
         canTurnIn = true;
       } else {
         text = `Où est mon ami ? Ramène-le moi en vie !`;
@@ -846,7 +867,7 @@ export function openQuestDialog(scene, npc) {
     const enemyName = resolveEnemyTargetName(qs.targetEnemyType);
     text = custom.complete || `Merci d'avoir tué ces ${enemyName} pour moi !`;
   } else if (qs.accepted && qs.killCount >= qs.target) {
-    text = custom.progress || `C'est fait ! Tu peux réclamer ta récompense.`;
+    text = custom.ready || `C'est fait ! Tu peux réclamer ta récompense.`;
     canTurnIn = true;
   } else if (qs.accepted) {
     const enemyName = resolveEnemyTargetName(qs.targetEnemyType);
@@ -858,10 +879,23 @@ export function openQuestDialog(scene, npc) {
     text = custom.offer || `Peux-tu tuer ${qs.target} ${enemyName} pour toi ?`;
     canAccept = true;
   }
+  // plusieurs recettes possibles : un bouton par recette a la place de "Rendre"
+  const recipeChoices = canTurnIn ? getRecipeChoices(scene, qs) : [];
+  const rewardChoices =
+    recipeChoices.length > 1
+      ? recipeChoices.map((c) => ({ id: c.id, label: c.name }))
+      : [];
   scene.events.emit("npc-dialog", {
-    text: (qs.npcName ? `${qs.npcName} : ` : "") + text + secretHintSuffix,
+    text:
+      (qs.npcName ? `${qs.npcName} : ` : "") +
+      text +
+      secretHintSuffix +
+      (rewardChoices.length > 0
+        ? "\n\nChoisis la recette que tu veux apprendre."
+        : ""),
     canAccept,
     canTurnIn,
+    rewardChoices,
   });
 }
 
@@ -881,6 +915,7 @@ export function acceptQuest(scene) {
       // libere le captif : il devient une escorte rattachee a la quete du
       // PNJ de ville (meme cle que celle ouverte dans openQuestDialog)
       scene.questNpcs = scene.questNpcs.filter((n) => n !== npc);
+      clearNpcMarkers(npc);
       const alreadyEscorting = scene.summons.some(
         (s) => s.isEscort && s.escortQuestKey === scene.activeDialogQuestKey,
       );
@@ -931,6 +966,7 @@ export function acceptQuest(scene) {
       const npc = scene.activeTalkingNpc;
       if (npc) {
         scene.questNpcs = scene.questNpcs.filter((n) => n !== npc);
+        clearNpcMarkers(npc);
 
         // garde-fou supplementaire (en plus de celui de createQuestNpcs) :
         // ne jamais creer une deuxieme invocation d'escorte pour la meme
@@ -985,12 +1021,22 @@ export function acceptQuest(scene) {
   releaseTalkingNpc(scene);
   scene.events.emit("npc-dialog", null);
   scene.events.emit("quests-updated", { ...scene.quests });
+  // fait apparaitre les ennemis lies a cette quete (cf. levelLoader)
+  if (scene.spawnGatedEnemies) scene.spawnGatedEnemies();
   scene.persistProgress();
 }
 
-export function turnInQuest(scene) {
+export function turnInQuest(scene, chosenRecipeId) {
   const qs = scene.quests[scene.activeDialogQuestKey];
   if (!qs || qs.completed) return;
+  // plusieurs recettes au choix : la remise exige un choix valide
+  // (verifie AVANT de retirer quoi que ce soit de l'inventaire)
+  const recipeChoices = getRecipeChoices(scene, qs);
+  if (
+    recipeChoices.length > 1 &&
+    !recipeChoices.some((c) => c.id === chosenRecipeId)
+  )
+    return;
   if (
     qs.questId !== "obtainItem" &&
     qs.questId !== "defeatBoss" &&
@@ -1037,7 +1083,10 @@ export function turnInQuest(scene) {
     );
 
     const giverQs = scene.quests[qs.linkedKey];
-    if (giverQs) giverQs.completed = true;
+    if (giverQs) {
+      giverQs.completed = true;
+      giverQs.completedAt = Date.now();
+    }
   } else if (qs.questId === "rescue" && qs.role === "giver") {
     const rescued = scene.summons.filter(
       (s) => s.isEscort && s.escortQuestKey === scene.activeDialogQuestKey,
@@ -1076,10 +1125,14 @@ export function turnInQuest(scene) {
     if (item.quantity <= 0) scene.inventory.splice(itemIndex, 1);
 
     const giverQs = scene.quests[qs.linkedKey];
-    if (giverQs) giverQs.completed = true;
+    if (giverQs) {
+      giverQs.completed = true;
+      giverQs.completedAt = Date.now();
+    }
   }
 
   qs.completed = true;
+  qs.completedAt = Date.now();
   scene.xp += qs.xpReward;
   scene.events.emit("xp-changed", { xp: scene.xp });
 
@@ -1098,19 +1151,39 @@ export function turnInQuest(scene) {
       const itemDef = resolveItemDef(qs.itemReward.itemId);
       rewardLines.push(`${itemDef.name} x${qs.itemReward.quantity}`);
     }
-    if (qs.recipeReward) {
-      if (!scene.unlockedRecipes.includes(qs.recipeReward)) {
-        scene.unlockedRecipes.push(qs.recipeReward);
+    // recettes : fixes (recipeReward / recipeRewards) + selon l'archetype
+    const recipeGrants = [];
+    if (qs.recipeReward)
+      recipeGrants.push({ id: qs.recipeReward, name: qs.recipeName });
+    if (Array.isArray(qs.recipeRewards)) recipeGrants.push(...qs.recipeRewards);
+    if (qs.recipeRewardByArchetype) {
+      const archetype = resolveHeroStatsOverride(
+        scene.heroSpriteKey,
+      )?.archetype;
+      const byArch = qs.recipeRewardByArchetype[archetype];
+      if (byArch)
+        recipeGrants.push(...(Array.isArray(byArch) ? byArch : [byArch]));
+    }
+    if (recipeChoices.length === 1) {
+      recipeGrants.push(recipeChoices[0]);
+    } else if (recipeChoices.length > 1) {
+      recipeGrants.push(recipeChoices.find((c) => c.id === chosenRecipeId));
+    }
+    for (const r of recipeGrants) {
+      if (!scene.unlockedRecipes.includes(r.id)) {
+        scene.unlockedRecipes.push(r.id);
       }
       // la recette n'est plus "decouverte mais verrouillee"
       scene.discoveredLockedRecipes = (
         scene.discoveredLockedRecipes || []
-      ).filter((id) => id !== qs.recipeReward);
+      ).filter((id) => id !== r.id);
+      rewardLines.push(`Recette : ${r.name || r.id}`);
+    }
+    if (recipeGrants.length > 0) {
       scene.events.emit("recipes-updated", [...scene.unlockedRecipes]);
       scene.events.emit("locked-recipes-updated", [
         ...scene.discoveredLockedRecipes,
       ]);
-      rewardLines.push(`Recette : ${qs.recipeName || qs.recipeReward}`);
     }
   } else if (qs.questId === "killEnemies") {
     if (qs.itemReward) {
@@ -1124,7 +1197,10 @@ export function turnInQuest(scene) {
   }
 
   // la chaine avance APRES l'ajout des recompenses (pose l'etape suivante)
-  if (qs.chainId && !qs.role) advanceQuestChain(scene, qs);
+  if (qs.chainId && !qs.role) {
+    advanceQuestChain(scene, qs);
+    relocateChainNpcs(scene);
+  }
 
   scene.events.emit("quests-updated", { ...scene.quests });
 
@@ -1198,7 +1274,236 @@ export function closeDialog(scene) {
   scene.events.emit("npc-dialog", null);
 }
 
+// decalage (px) pour compenser les marges transparentes d'une frame de
+// sprite - a ajuster si le texte flotte trop haut ou touche la tete
+const NPC_MARKER_HEAD_PAD = 8;
+const NPC_MARKER_IMAGE_HEIGHT = 22; // hauteur affichee (px) quand le marqueur est un sprite
+const NPC_MARKER_STYLES = {
+  // textureKey : cle d'image (cf. TILE_IMAGE_REGISTRY dans spriteRegistry.js) ;
+  // tant qu'elle n'est pas chargee, le texte (char/color) sert de repli
+  offer: { char: "!", color: "#ffd700", textureKey: "marker_offer" }, // quete a prendre
+  progress: { char: "?", color: "#ffd700", textureKey: "marker_progress" }, // quete en cours
+  ready: { char: "?", color: "#44dd44", textureKey: "marker_ready" }, // quete a rendre
+};
+
+/**
+ * Etat de la quete d'un pnj pour le marqueur au-dessus de sa tete :
+ * "offer" | "progress" | "ready" | null (rien a afficher), + son nom
+ * (quetes de chaine, cf. qs.npcName / CHAIN_NPCS).
+ */
+function getNpcQuestStatus(scene, npc) {
+  if (npc.isCaptive) return { status: null, name: null };
+  const qs = scene.quests[npc.questKey];
+  const pending = getPendingChainStepFor(scene, npc.npcIndex);
+  const name = (qs && qs.npcName) || (pending && pending.name) || null;
+
+  if (!qs || qs.completed || qs.failed) {
+    return { status: pending ? "offer" : null, name };
+  }
+
+  const countItem = (itemId) =>
+    scene.inventory
+      .filter((i) => i.itemId === itemId)
+      .reduce((sum, i) => sum + i.quantity, 0);
+
+  let status = null;
+  switch (qs.questId) {
+    case "obtainItem":
+      if (!qs.accepted) status = "offer";
+      else if (countItem(qs.targetItemId) >= (qs.targetQuantity || 1))
+        status = "ready";
+      else status = "progress";
+      break;
+    case "defeatBoss":
+      if (!qs.accepted) status = "offer";
+      else status = qs.bossDefeated ? "ready" : "progress";
+      break;
+    case "delivery":
+      if (qs.role === "receiver") {
+        if (scene.quests[qs.linkedKey]?.accepted && countItem(qs.itemId) > 0)
+          status = "ready";
+      } else {
+        status = qs.accepted ? "progress" : "offer";
+      }
+      break;
+    case "escort":
+      if (qs.role === "receiver") {
+        const arrived = scene.summons.some(
+          (s) => s.isEscort && s.escortQuestKey === qs.linkedKey,
+        );
+        if (scene.quests[qs.linkedKey]?.accepted && arrived) status = "ready";
+      } else {
+        status = "offer";
+      }
+      break;
+    case "rescue":
+      if (!qs.accepted) status = "offer";
+      else if (
+        qs.captiveFreed &&
+        scene.summons.some(
+          (s) => s.isEscort && s.escortQuestKey === npc.questKey,
+        )
+      )
+        status = "ready";
+      else status = "progress";
+      break;
+    case "chainIdle":
+      status = null; // pnj en attente : pas de "!" tant que son etape n'est pas la
+      break;
+    default:
+      // killEnemies et autres
+      if (!qs.accepted) status = "offer";
+      else status = qs.killCount >= qs.target ? "ready" : "progress";
+  }
+  return { status, name };
+}
+
+function ensureNpcTexts(scene, npc) {
+  if (npc.markerText) return;
+  npc.nameText = scene.add
+    .text(0, 0, "", {
+      fontFamily: "Arial",
+      fontSize: "11px",
+      color: "#ffffff",
+      stroke: "#000000",
+      strokeThickness: 3,
+    })
+    .setOrigin(0.5, 1)
+    .setDepth(11)
+    .setVisible(false);
+  npc.markerText = scene.add
+    .text(0, 0, "", {
+      fontFamily: "Arial",
+      fontSize: "22px",
+      fontStyle: "bold",
+      color: "#ffd700",
+      stroke: "#000000",
+      strokeThickness: 4,
+    })
+    .setOrigin(0.5, 1)
+    .setDepth(11)
+    .setVisible(false);
+  npc.markerImage = scene.add
+    .image(0, 0, "__DEFAULT")
+    .setOrigin(0.5, 1)
+    .setDepth(11)
+    .setVisible(false);
+  // les textes/images suivent la vie du sprite (changement d'etage, escorte...)
+  npc.sprite.once("destroy", () => {
+    if (npc.nameText) npc.nameText.destroy();
+    if (npc.markerText) npc.markerText.destroy();
+    if (npc.markerImage) npc.markerImage.destroy();
+    npc.nameText = null;
+    npc.markerText = null;
+    npc.markerImage = null;
+  });
+}
+
+function updateNpcMarkers(scene, npc, forcedInfo = null) {
+  if (!npc.sprite || !npc.sprite.active) return;
+  // pnj ambiants : pas de questKey, donc ni marqueur ni nom (sauf si l'etat
+  // est impose, cf. updateEscortMarkers)
+  if (!forcedInfo && !npc.questKey) return;
+  ensureNpcTexts(scene, npc);
+  const now = scene.time.now;
+  // l'etat n'est recalcule que toutes les 300 ms (pas a chaque frame)
+  if (!npc.markerCheckAt || now >= npc.markerCheckAt) {
+    npc.markerCheckAt = now + 300;
+    const info = forcedInfo || getNpcQuestStatus(scene, npc);
+    const style = info.status ? NPC_MARKER_STYLES[info.status] : null;
+    npc.nameText.setText(info.name || "");
+    // sprite si l'image est chargee, sinon repli sur le texte "!" / "?"
+    const useImage = !!style && scene.textures.exists(style.textureKey);
+    npc.markerKind = !style ? null : useImage ? "image" : "text";
+    if (useImage) {
+      npc.markerImage.setTexture(style.textureKey);
+      npc.markerImage.setScale(
+        NPC_MARKER_IMAGE_HEIGHT / npc.markerImage.height,
+      );
+    }
+    if (style && !useImage)
+      npc.markerText.setText(style.char).setColor(style.color);
+    else npc.markerText.setText("");
+  }
+  const show = npc.sprite.visible; // suit le brouillard de guerre
+  const hasName = !!npc.nameText.text;
+  const markerOn = !!npc.markerKind && !npc.talking && show;
+  const top = npc.sprite.y - npc.sprite.displayHeight / 2 + NPC_MARKER_HEAD_PAD;
+  npc.nameText.setVisible(show && hasName).setPosition(npc.sprite.x, top);
+  const nameHeight = hasName ? npc.nameText.height : 0;
+  const markerY = top - nameHeight - 2 + Math.sin(now / 250) * 2;
+  npc.markerImage
+    .setVisible(markerOn && npc.markerKind === "image")
+    .setPosition(npc.sprite.x, markerY);
+  npc.markerText
+    .setVisible(markerOn && npc.markerKind === "text")
+    .setPosition(npc.sprite.x, markerY);
+}
+
+// retire les marqueurs/nom d'un pnj (ex. quand il devient une escorte)
+function clearNpcMarkers(npc) {
+  if (npc.nameText) npc.nameText.destroy();
+  if (npc.markerText) npc.markerText.destroy();
+  if (npc.markerImage) npc.markerImage.destroy();
+  npc.nameText = null;
+  npc.markerText = null;
+  npc.markerImage = null;
+}
+
+// "?" jaune au-dessus d'un pnj escorte (ou d'un captif libere) qui suit le heros
+function updateEscortMarkers(scene) {
+  for (const summon of scene.summons || []) {
+    if (!summon.isEscort) continue;
+    updateNpcMarkers(scene, summon, { status: "progress", name: null });
+  }
+}
+
+/**
+ * Apres l'avancee d'une chaine : un pnj de chaine dont la case a change
+ * (step.at.tile differente d'une etape a l'autre) marche jusqu'a sa nouvelle
+ * case au lieu de rester a l'ancienne.
+ */
+export function relocateChainNpcs(scene) {
+  for (const npc of scene.questNpcs || []) {
+    const qs = scene.quests[npc.questKey];
+    if (!qs || !qs.extraPos || !npc.homeTile || !npc.sprite?.active) continue;
+    const dest = qs.extraPos;
+    if (npc.homeTile.x === dest.x && npc.homeTile.y === dest.y) continue;
+    npc.homeTile = { x: dest.x, y: dest.y };
+    npc.patrolPath = null;
+    const from = {
+      x: Math.floor(npc.sprite.x / TILE_SIZE),
+      y: Math.floor(npc.sprite.y / TILE_SIZE),
+    };
+    const path = findPath(scene.fogGrid, from, dest, 4000);
+    if (path && path.length > 0) {
+      npc.relocatePath = path;
+      npc.relocateIndex = 0;
+    } else {
+      // pas de chemin : on le place directement
+      npc.sprite.setPosition(
+        dest.x * TILE_SIZE + TILE_SIZE / 2,
+        dest.y * TILE_SIZE + TILE_SIZE / 2,
+      );
+      const route = pickPatrolRoute(
+        scene.fogGrid,
+        dest,
+        createRng(`${scene.currentSeed}-relocate-${npc.npcIndex}`),
+      );
+      npc.patrolPath = route ? route.path : null;
+      npc.patrolIndex = 0;
+      npc.patrolDirection = 1;
+    }
+  }
+}
+
 export function updateNpcMovement(scene, npcList) {
+  // marqueurs des escortes (invocations) : une seule fois par frame, cette
+  // fonction etant appelee pour les pnj de quete ET les pnj ambiants
+  if (scene._escortMarkerFrame !== scene.time.now) {
+    scene._escortMarkerFrame = scene.time.now;
+    updateEscortMarkers(scene);
+  }
   if (!npcList) return;
   const state = scene.fogState.state;
 
@@ -1212,13 +1517,32 @@ export function updateNpcMovement(scene, npcList) {
       npcTileX < state[0].length &&
       state[npcTileY][npcTileX] === 2;
     npc.sprite.setVisible(npcVisible);
+    updateNpcMarkers(scene, npc);
 
     if (npc.talking) {
       npc.sprite.setVelocity(0, 0);
       npc.sprite.anims.play(`${npc.spriteKey}-idle-${npc.lastDir}`, true);
       continue;
     }
-
+    if (npc.relocatePath) {
+      const wp = npc.relocatePath[npc.relocateIndex];
+      scene.moveEnemyToward(npc, wp, ENEMY_SPEED * 0.8, () => {
+        npc.relocateIndex += 1;
+        if (npc.relocateIndex >= npc.relocatePath.length) {
+          npc.relocatePath = null;
+          // arrive : reprend une patrouille autour de la nouvelle case
+          const route = pickPatrolRoute(
+            scene.fogGrid,
+            npc.homeTile,
+            createRng(`${scene.currentSeed}-relocate-${npc.npcIndex}`),
+          );
+          npc.patrolPath = route ? route.path : null;
+          npc.patrolIndex = 0;
+          npc.patrolDirection = 1;
+        }
+      });
+      continue;
+    }
     if (npc.patrolPath && npc.patrolPath.length > 1) {
       const waypoint = npc.patrolPath[npc.patrolIndex];
       scene.moveEnemyToward(npc, waypoint, ENEMY_SPEED * 0.5, () => {
